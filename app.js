@@ -882,6 +882,20 @@ const formChat = document.getElementById("form-chat");
 const campoMsg = document.getElementById("campo-msg");
 const btnEnviar = document.getElementById("btn-enviar");
 const listaPassos = document.getElementById("passos");
+const painelPassos = document.getElementById("painel-passos");
+const btnPassos = document.getElementById("btn-passos");
+const contadorPassos = document.getElementById("passos-contador");
+
+function atualizarContadorPassos() {
+  contadorPassos.textContent = String(listaPassos.querySelectorAll(".passo--tool").length);
+}
+function alternarPassos(abrir) {
+  painelPassos.hidden = !abrir;
+  btnPassos.setAttribute("aria-expanded", String(abrir));
+}
+btnPassos.addEventListener("click", () => alternarPassos(painelPassos.hidden));
+document.getElementById("btn-fechar-passos").addEventListener("click", () => alternarPassos(false));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !painelPassos.hidden) alternarPassos(false); });
 const MAX_VOLTAS = 5;
 
 // Markdown das respostas do assistente: marked -> DOMPurify -> DOM.
@@ -939,6 +953,7 @@ function adicionarPasso(tipo, texto) {
   li.textContent = texto; // nunca innerHTML
   listaPassos.appendChild(li);
   listaPassos.scrollTop = listaPassos.scrollHeight;
+  atualizarContadorPassos();
 }
 
 async function enviar() {
@@ -953,6 +968,7 @@ async function enviar() {
   campoMsg.value = "";
   btnEnviar.disabled = true;
   listaPassos.textContent = ""; // novo painel para esta tarefa
+  atualizarContadorPassos();
   adicionarMsg("user", texto);
   const aguarde = adicionarMsg("assistant", "Pensando...", "pensando");
 
@@ -998,6 +1014,11 @@ function atualizarGoogleUI() {
   statusGoogle.textContent = logado ? "Conectado como " + emailGoogle : "Não conectado.";
   btnGoogleEntrar.hidden = logado;
   btnGoogleSair.hidden = !logado;
+  // Indicador sempre visível no rodapé do menu lateral
+  const ind = document.getElementById("google-status");
+  ind.dataset.conectado = String(logado);
+  ind.title = logado ? emailGoogle : "Entre em Preferências para conectar";
+  document.getElementById("google-status-texto").textContent = logado ? "Google conectado" : "Google desconectado";
 }
 
 function erroGoogleUI(texto) {

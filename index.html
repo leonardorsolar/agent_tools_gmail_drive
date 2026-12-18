@@ -17,6 +17,8 @@
         <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
         <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></symbol>
         <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></symbol>
+        <symbol id="i-passos" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></symbol>
         <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
       </defs>
     </svg>
@@ -46,6 +48,16 @@
         </nav>
 
         <div class="sidebar__footer">
+          <div class="google-status" id="google-status" role="status" aria-live="polite" data-conectado="false">
+            <svg class="google-status__g" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/>
+              <path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 019.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 000 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/>
+              <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/>
+            </svg>
+            <span class="google-status__texto" id="google-status-texto">Google desconectado</span>
+            <span class="google-status__dot" aria-hidden="true"></span>
+          </div>
           <a class="nav__item" href="#/preferencias" data-link>
             <svg class="icon" width="16" height="16"><use href="#i-settings" /></svg>
             <span>Preferências</span>
@@ -56,11 +68,21 @@
       <!-- ===== CONTEÚDO: cada <section> é uma página; o JS mostra a da URL ===== -->
       <main class="content" id="view">
         <section class="page page--chat" data-page="/" data-title="Chat">
-          <h1 class="page__title">Chat</h1>
-          <p class="page__subtitle">Agente com acesso ao seu Google Drive e Gmail (leitura) e que cria documentos e rascunhos com a sua confirmação.</p>
+          <header class="chat-top">
+            <h1 class="chat-top__title">Chat</h1>
+            <button class="btn btn--icon" id="btn-passos" type="button" aria-expanded="false" aria-controls="painel-passos">
+              <svg class="icon" width="14" height="14"><use href="#i-passos" /></svg>
+              Passos do agente
+              <span class="badge" id="passos-contador">0</span>
+            </button>
+          </header>
 
           <div class="chat">
             <ul class="chat__msgs" id="mensagens" aria-live="polite"></ul>
+            <div class="chat__vazio" id="chat-vazio">
+              <strong>Como posso ajudar?</strong>
+              Agente com acesso ao seu Google Drive e Gmail (leitura) e que cria documentos e rascunhos com a sua confirmação.
+            </div>
             <p class="gh-error" id="erro" role="alert" hidden></p>
             <div class="confirmacao" id="confirmacao" role="alertdialog" aria-labelledby="conf-titulo" hidden>
               <h2 class="confirmacao__titulo" id="conf-titulo"></h2>
@@ -72,15 +94,21 @@
               </div>
             </div>
             <form class="chat__form" id="form-chat">
-              <textarea class="chat__input" id="campo-msg" rows="2" placeholder="Digite sua mensagem… (Enter envia, Shift+Enter quebra linha)"></textarea>
-              <button class="btn btn--primary" id="btn-enviar" type="submit">Enviar</button>
+              <textarea class="chat__input" id="campo-msg" rows="1" placeholder="Pergunte ao agente… (Enter envia, Shift+Enter quebra linha)"></textarea>
+              <button class="chat__send" id="btn-enviar" type="submit" aria-label="Enviar" title="Enviar">
+                <svg class="icon" width="18" height="18"><use href="#i-send" /></svg>
+              </button>
             </form>
+            <p class="chat__aviso">O agente pode cometer erros. Verifique informações importantes.</p>
           </div>
 
-          <details class="passos-panel" open>
-            <summary>Passos do agente</summary>
+          <aside class="passos-drawer" id="painel-passos" aria-label="Passos do agente" hidden>
+            <div class="passos-drawer__head">
+              <h2 class="passos-drawer__titulo">Passos do agente</h2>
+              <button class="icon-btn" id="btn-fechar-passos" type="button" aria-label="Fechar painel">✕</button>
+            </div>
             <ol class="passos" id="passos" aria-live="polite"></ol>
-          </details>
+          </aside>
         </section>
 
         <section class="page page--narrow" data-page="/preferencias" data-title="Preferências" hidden>
