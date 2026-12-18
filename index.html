@@ -62,6 +62,15 @@
           <div class="chat">
             <ul class="chat__msgs" id="mensagens" aria-live="polite"></ul>
             <p class="gh-error" id="erro" role="alert" hidden></p>
+            <div class="confirmacao" id="confirmacao" role="alertdialog" aria-labelledby="conf-titulo" hidden>
+              <h2 class="confirmacao__titulo" id="conf-titulo"></h2>
+              <dl class="confirmacao__campos" id="conf-campos"></dl>
+              <pre class="confirmacao__conteudo" id="conf-conteudo"></pre>
+              <div class="gh-actions">
+                <button class="btn btn--primary" id="conf-ok" type="button">Confirmar</button>
+                <button class="btn" id="conf-cancelar" type="button">Cancelar</button>
+              </div>
+            </div>
             <form class="chat__form" id="form-chat">
               <textarea class="chat__input" id="campo-msg" rows="2" placeholder="Digite sua mensagem… (Enter envia, Shift+Enter quebra linha)"></textarea>
               <button class="btn btn--primary" id="btn-enviar" type="submit">Enviar</button>
