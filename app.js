@@ -803,7 +803,10 @@ async function criarRascunhoEmail(para, assunto, corpoTexto) {
     JSON.stringify({ message: { raw } }),
     "Gmail"
   );
-  return "Rascunho criado (não enviado). Pasta de rascunhos: https://mail.google.com/mail/u/0/#drafts";
+  return (
+    "Rascunho criado (NÃO enviado). Para: " + destino + " | Assunto: " + assuntoLimpo +
+    ". O usuário deve revisar e enviar. Pasta de rascunhos: https://mail.google.com/mail/u/0/#drafts"
+  );
 }
 
 // ===== Menu lateral: recolher / expandir (lembra a escolha) =====
