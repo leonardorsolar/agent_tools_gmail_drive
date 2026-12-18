@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; connect-src https://api.openai.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; connect-src https://api.openai.com https://www.googleapis.com https://gmail.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'" />
     <title>Chat · AI Soft Factory</title>
     <link rel="stylesheet" href="style.css" />
     <script src="tema.js"></script>
@@ -57,7 +57,7 @@
       <main class="content" id="view">
         <section class="page page--chat" data-page="/" data-title="Chat">
           <h1 class="page__title">Chat</h1>
-          <p class="page__subtitle">Agente com tools (soma e maiúsculas), usando a sua própria chave da OpenAI.</p>
+          <p class="page__subtitle">Agente com acesso somente leitura ao seu Google Drive, usando a sua própria chave da OpenAI.</p>
 
           <div class="chat">
             <ul class="chat__msgs" id="mensagens" aria-live="polite"></ul>
@@ -127,6 +127,8 @@
     </div>
 
     <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="vendor/marked.min.js"></script>
+    <script src="vendor/purify.min.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

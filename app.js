@@ -495,10 +495,45 @@ const btnEnviar = document.getElementById("btn-enviar");
 const listaPassos = document.getElementById("passos");
 const MAX_VOLTAS = 5;
 
+// Markdown das respostas do assistente: marked -> DOMPurify -> DOM.
+// Só estas tags e atributos sobrevivem; img, script, style, iframe, form e
+// atributos de evento são removidos. Links: somente http/https.
+const MD_TAGS = ["p", "br", "strong", "em", "code", "pre", "ul", "ol", "li", "blockquote",
+  "h1", "h2", "h3", "h4", "a", "table", "thead", "tbody", "tr", "th", "td", "hr"];
+const MD_CONFIG = {
+  ALLOWED_TAGS: MD_TAGS,
+  ALLOWED_ATTR: ["href"],
+  FORBID_TAGS: ["img", "script", "style", "iframe", "form"],
+  ALLOWED_URI_REGEXP: /^https?:/i,
+  RETURN_DOM_FRAGMENT: true,
+};
+if (window.DOMPurify) {
+  DOMPurify.addHook("afterSanitizeAttributes", (no) => {
+    if (no.tagName === "A") {
+      no.setAttribute("target", "_blank");
+      no.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+}
+
+function renderizarMarkdown(el, texto) {
+  if (!window.marked || !window.DOMPurify) {
+    el.textContent = texto; // bibliotecas ausentes: mostra como texto puro
+    return;
+  }
+  const html = marked.parse(texto, { gfm: true, breaks: true });
+  el.replaceChildren(DOMPurify.sanitize(html, MD_CONFIG));
+}
+
 function adicionarMsg(role, texto, extra) {
   const li = document.createElement("li");
   li.className = "msg msg--" + role + (extra ? " msg--" + extra : "");
-  li.textContent = texto; // nunca innerHTML
+  if (role === "assistant" && !extra) {
+    li.classList.add("msg--md");
+    renderizarMarkdown(li, texto); // só respostas do assistente
+  } else {
+    li.textContent = texto; // usuário e avisos: texto puro
+  }
   listaMsgs.appendChild(li);
   listaMsgs.scrollTop = listaMsgs.scrollHeight;
   return li;
@@ -533,6 +568,12 @@ async function enviar() {
   const aguarde = adicionarMsg("assistant", "Pensando...", "pensando");
 
   try {
+    // Ainda dentro do clique do usuário: se já está conectado, renova o token
+    // agora (o popup do Google não é bloqueado) antes de o agente usar o Drive.
+    if (emailGoogle) {
+      try { await garantirTokenGoogle(); }
+      catch (e) { mostrarErro(e.message); }
+    }
     const r = await agent(texto, MAX_VOLTAS, adicionarPasso);
     aguarde.remove();
     adicionarMsg("assistant", r.texto);
